@@ -1,24 +1,16 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export type Bucket = "catalog-images" | "blog-images" | "stl-files";
+export type Bucket = "catalog-images" | "blog-images";
 
 // Mirrors the bucket limits set in supabase/migrations/*_hardening.sql.
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"];
 export const IMAGE_ACCEPT = IMAGE_TYPES.join(",");
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-export const MAX_STL_BYTES = 50 * 1024 * 1024;
 
 /** Returns a Hebrew error message, or null if the file is an acceptable image. */
 export function validateImage(file: File): string | null {
   if (!IMAGE_TYPES.includes(file.type)) return "יש לבחור תמונה בפורמט PNG, JPG, WEBP, GIF או AVIF";
   if (file.size > MAX_IMAGE_BYTES) return "התמונה גדולה מדי (מקסימום 5MB)";
-  return null;
-}
-
-/** Returns a Hebrew error message, or null if the file is an acceptable STL. */
-export function validateStl(file: File): string | null {
-  if (!/\.stl$/i.test(file.name)) return "יש לצרף קובץ בפורמט STL בלבד";
-  if (file.size > MAX_STL_BYTES) return "הקובץ גדול מדי (מקסימום 50MB)";
   return null;
 }
 

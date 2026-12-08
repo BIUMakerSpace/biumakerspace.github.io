@@ -174,37 +174,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      filament_colors: {
-        Row: {
-          created_at: string;
-          hex: string | null;
-          id: string;
-          is_active: boolean;
-          name: string;
-          sort_order: number;
-          updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          hex?: string | null;
-          id?: string;
-          is_active?: boolean;
-          name: string;
-          sort_order?: number;
-          updated_at?: string;
-        };
-        Update: {
-          created_at?: string;
-          hex?: string | null;
-          id?: string;
-          is_active?: boolean;
-          name?: string;
-          sort_order?: number;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
       forum_questions: {
         Row: {
           author_name: string;
@@ -509,55 +478,6 @@ export type Database = {
           occupied_by?: string | null;
           pin_code?: string | null;
           updated_at?: string;
-        };
-        Relationships: [];
-      };
-      print_requests: {
-        Row: {
-          admin_notes: string | null;
-          created_at: string;
-          filament_color: string;
-          id: string;
-          purpose: string;
-          requester_email: string;
-          requester_name: string;
-          requester_phone: string;
-          status: string;
-          stl_file_name: string;
-          stl_file_path: string;
-          updated_at: string;
-          user_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          admin_notes?: string | null;
-          created_at?: string;
-          filament_color: string;
-          id?: string;
-          purpose: string;
-          requester_email: string;
-          requester_name: string;
-          requester_phone: string;
-          status?: string;
-          stl_file_name: string;
-          stl_file_path: string;
-          updated_at?: string;
-          user_id: string;
-        };
-        Update: {
-          admin_notes?: string | null;
-          created_at?: string;
-          filament_color?: string;
-          id?: string;
-          purpose?: string;
-          requester_email?: string;
-          requester_name?: string;
-          requester_phone?: string;
-          status?: string;
-          stl_file_name?: string;
-          stl_file_path?: string;
-          updated_at?: string;
-          user_id?: string;
         };
         Relationships: [];
       };

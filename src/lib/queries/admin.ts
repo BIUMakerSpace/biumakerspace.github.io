@@ -9,7 +9,6 @@ import { queryKeys } from "./keys";
 export type CatalogItem = Tables<"catalog_items">;
 export type ItemSource = Tables<"item_sources">;
 export type CatalogItemSource = Tables<"catalog_item_sources">;
-export type PrintRequest = Tables<"print_requests">;
 export type ItemRequest = Tables<"item_requests">;
 
 const LEND_SELECT = "*, lend_request_items(id, item_id, quantity, catalog_items(name))" as const;
@@ -40,14 +39,6 @@ export function useCatalogItemSources() {
   return useQuery({
     queryKey: queryKeys.catalogItemSources,
     queryFn: async () => unwrap(await supabase.from("catalog_item_sources").select("*"), []),
-  });
-}
-
-export function usePrintRequests() {
-  return useQuery({
-    queryKey: queryKeys.admin.printRequests,
-    queryFn: async () =>
-      unwrap(await supabase.from("print_requests").select("*").order("created_at", { ascending: false }), []),
   });
 }
 
@@ -103,7 +94,6 @@ export function useAdminUsers() {
 // ---------------------------------------------------------------------------
 
 const STATUS_QUERY = {
-  print_requests: queryKeys.admin.printRequests,
   lend_requests: queryKeys.admin.lendRequests,
   item_requests: queryKeys.admin.itemRequests,
 } as const;
