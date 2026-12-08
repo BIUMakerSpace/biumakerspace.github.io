@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import heroImage from "@/assets/hero-maker.jpg";
 import ResourceCard from "@/components/ResourceCard";
+import WorkshopsStrip from "@/components/WorkshopsStrip";
 import { publicAsset } from "@/config";
 import { features, inspirations, projectIdeas, resources } from "@/content/home";
 import { Button } from "@/components/ui/button";
@@ -102,7 +103,7 @@ const Index = () => {
         </div>
       </section>
 
-
+      <WorkshopsStrip />
 
       {/* Opening Hours */}
       <section className="border-b border-border bg-muted/30 py-12 md:py-20" dir="rtl">
