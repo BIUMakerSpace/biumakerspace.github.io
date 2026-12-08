@@ -14,7 +14,10 @@
 //   2. Every table, with old user ids rewritten to the new ones, keeping the old row ids and
 //      timestamps. Stock figures are recomputed by the database's own triggers.
 //   3. Files: catalog and blog images and the workshop pictures are copied into the new public
-//      buckets; STL files are copied into the private bucket under the user's new folder.
+//      buckets.
+//
+// 3D printing was retired, so print requests, filament colors and the print email templates
+// are not imported.
 //
 // Safe to re-run (everything is upserted by id); rows deleted on the old site since a previous
 // run are not deleted here.
@@ -47,8 +50,6 @@ const COLUMNS = {
   lend_request_items: ["id", "request_id", "item_id", "quantity"],
   lend_request_item_sources: ["id", "lend_request_item_id", "source_id", "quantity", "created_at"],
   item_requests: ["id", "user_id", "requester_name", "requester_email", "requester_phone", "item_name", "description", "reference_link", "status", "admin_notes", "created_at", "updated_at"],
-  print_requests: ["id", "user_id", "requester_name", "requester_email", "requester_phone", "purpose", "filament_color", "stl_file_path", "stl_file_name", "status", "admin_notes", "created_at", "updated_at"],
-  filament_colors: ["id", "name", "hex", "is_active", "sort_order", "created_at", "updated_at"],
   email_templates: ["key", "label", "subject", "body"],
   wishlist_items: ["id", "name", "description", "link", "created_by", "estimated_cost", "quantity_pref", "created_at", "updated_at"],
   lockers: ["id", "number", "label", "occupied_by", "occupant_name", "occupant_email", "pin_code", "occupied_at", "created_at", "updated_at"],
@@ -247,7 +248,7 @@ await upsert("catalog_item_sources",
   { onConflict: "item_id,source_id" });
 
 // ---------------------------------------------------------------------------------------------
-// 3. Loans, item requests, prints
+// 3. Loans and item requests
 // ---------------------------------------------------------------------------------------------
 const loans = mapUsers("lend_requests", T.lend_requests, ["user_id"]);
 const loanIds = new Set(loans.map((r) => r.id));
@@ -261,35 +262,11 @@ await upsert("lend_request_item_sources",
 
 await upsert("item_requests", mapUsers("item_requests", T.item_requests, ["user_id"]));
 
-const prints = mapUsers("print_requests", T.print_requests, ["user_id"]);
-let stlCopied = 0;
-for (const r of prints) {
-  const oldPath = r.stl_file_path;
-  const [, ...rest] = oldPath.split("/");
-  const newPath = [r.user_id, ...rest].join("/"); // users may only read their own folder
-  const url = exp.stl_urls[oldPath];
-  if (!url) { warn(`print ${r.id}: STL file ${oldPath} wasn't exported; request kept without it`); continue; }
-  try {
-    await copyFile(url, "stl-files", newPath, { contentType: "model/stl" });
-    r.stl_file_path = newPath;
-    stlCopied++;
-  } catch (e) {
-    warn(`print ${r.id}: STL ${oldPath}: ${e.message} (signed links expire 7 days after the export)`);
-  }
-}
-await upsert("print_requests", prints);
-log(`STL files: ${stlCopied} copied`);
 
 // ---------------------------------------------------------------------------------------------
 // 4. Admin lookups
 // ---------------------------------------------------------------------------------------------
-// The old project's filament colors replace the seeded defaults.
-const colors = T.filament_colors.map((c) => pick("filament_colors", c));
-if (colors.length && !DRY) {
-  check(await db.from("filament_colors").delete().not("id", "in", `(${colors.map((c) => c.id).join(",")})`), "filament_colors cleanup");
-}
-await upsert("filament_colors", colors);
-await upsert("email_templates", T.email_templates.map((t) => pick("email_templates", t)), { onConflict: "key" });
+await upsert("email_templates", T.email_templates.filter((t) => !t.key.startsWith("print_")).map((t) => pick("email_templates", t)), { onConflict: "key" });
 await upsert("wishlist_items", mapUsers("wishlist_items", T.wishlist_items, ["created_by"], { required: false })
   .map((w) => ({ ...w, link: /^https?:\/\/\S+$/i.test(w.link ?? "") ? w.link : null })));
 

@@ -68,8 +68,9 @@ Pushing to `main` runs `.github/workflows/deploy.yml`: lint, typecheck, tests, b
 
 ## Migrating all data from the old (Lovable) project
 
-Everything is copied: accounts, catalog and stock, loans, item and print requests (with their STL files),
-filament colors, email templates, wishlist, lockers, blog, forum, workshops and workshop registrations.
+Everything is copied: accounts, catalog and stock, loans, item requests, email templates, wishlist, lockers,
+blog, forum, workshops and workshop registrations. (3D print requests and filament colors were retired and
+are skipped.)
 Auth accounts can't be exported, so the import creates an account for every old profile's email; when
 that person signs in with Google, Supabase links the login to that account by email and they see their
 old requests, locker and registrations.
@@ -78,16 +79,14 @@ old requests, locker and registrations.
    ```sh
    node scripts/backup-to-export.mjs ~/Downloads/biumakerspace_<date>.backup.zip   # Node 22.15+
    ```
-   A backup has no file contents: add `OLD_ACCESS_TOKEN=<token>` in front (see below) to include the STL
-   files of print requests; images are public and are fetched by the import either way.
+   A backup has no file contents; images are public and the import fetches them from the old project.
    Alternatively, export live, signed in as an admin on the old site: run `exportAll` from `scripts/export-lovable.mjs`
    in the old site's page, or copy your `access_token` (DevTools → Application → Local Storage →
    `sb-<ref>-auth-token`, valid ~1 hour) and run:
    ```sh
    OLD_ACCESS_TOKEN=<token> node scripts/export-lovable.mjs
    ```
-   This writes `scripts/export/lovable-export.json` (gitignored: it contains personal data). STL download
-   links in it expire after 7 days.
+   This writes `scripts/export/lovable-export.json` (gitignored: it contains personal data).
 2. Import into the new project with its **secret** key (local machine only, never commit it):
    ```sh
    SUPABASE_URL=https://<new-ref>.supabase.co SUPABASE_SECRET_KEY=<secret key> \

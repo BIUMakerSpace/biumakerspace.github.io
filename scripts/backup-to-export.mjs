@@ -2,19 +2,16 @@
 // the same file export-lovable.mjs writes, for import-lovable.mjs.
 //
 //   node scripts/backup-to-export.mjs <backup file (.backup, or the .zip it came in)>
-//   OLD_ACCESS_TOKEN=<admin access_token> node scripts/backup-to-export.mjs <backup>   # + STL files
 //
 // The backup is a pg_dump "custom format" archive. This reads it directly (no pg_restore needed,
 // whatever its version) and takes the public tables' rows. Needs Node 22.15+ for zstd.
 //
 // A backup holds file *names* but not file contents. Catalog images and workshop pictures are
-// public, so the import downloads them from the old project. STL files are private: set
-// OLD_ACCESS_TOKEN (see export-lovable.mjs) to add 7-day download links for them, otherwise the
-// print requests are imported without their files.
+// public, so the import downloads them from the old project while it still exists.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import zlib from "node:zlib";
-import { OLD_SUPABASE_URL, OLD_SITE, TABLES, WORKSHOP_IMAGES, WORKSHOP_NOTICES, signStlFiles } from "./export-lovable.mjs";
+import { OLD_SUPABASE_URL, OLD_SITE, TABLES, WORKSHOP_IMAGES, WORKSHOP_NOTICES } from "./export-lovable.mjs";
 
 /** Minimal reader for pg_dump custom-format archives, versions 1.12 to 1.16. */
 export function readDump(buf) {
@@ -139,9 +136,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (WORKSHOP_IMAGES[w.image_key]) workshopImages[w.id] = OLD_SITE + WORKSHOP_IMAGES[w.image_key];
     if (WORKSHOP_NOTICES[w.image_key]) workshopNotices[w.id] = WORKSHOP_NOTICES[w.image_key];
   }
-  const stlUrls = process.env.OLD_ACCESS_TOKEN
-    ? await signStlFiles({ accessToken: process.env.OLD_ACCESS_TOKEN, paths: tables.print_requests.map((r) => r.stl_file_path) })
-    : {};
 
   const out = new URL("./export/", import.meta.url);
   mkdirSync(out, { recursive: true });
@@ -150,12 +144,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     exported_from: `backup ${file}`,
     old_url: OLD_SUPABASE_URL,
     tables,
-    stl_urls: stlUrls,
     workshop_images: workshopImages,
     workshop_notices: workshopNotices,
   }, null, 1));
   for (const [t, rows] of Object.entries(tables)) console.log(`${t.padEnd(26)} ${rows.length}`);
-  const signed = Object.values(stlUrls).filter(Boolean).length;
-  console.log(`\nSaved scripts/export/lovable-export.json. STL download links: ${signed}/${tables.print_requests.length}` +
-    (process.env.OLD_ACCESS_TOKEN ? "" : " (set OLD_ACCESS_TOKEN to include the files)"));
+  console.log("\nSaved scripts/export/lovable-export.json.");
 }
