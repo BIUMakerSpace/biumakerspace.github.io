@@ -66,23 +66,28 @@ Pushing to `main` runs `.github/workflows/deploy.yml`: lint, typecheck, tests, b
 5. Sign in once on the live site, then make yourself admin in the SQL editor:
    `insert into user_roles (user_id, role) select id, 'admin' from auth.users where email = '<you>';`
 
-## Migrating the catalog from the old (Lovable) project
+## Migrating all data from the old (Lovable) project
 
-The catalog, storage sources, filament colors, email templates and wishlist can be copied over; user accounts, requests, posts and lockers start fresh (people sign in with Google again).
+Everything is copied: accounts, catalog and stock, loans, item and print requests (with their STL files),
+filament colors, email templates, wishlist, lockers, blog, forum, workshops and workshop registrations.
+Auth accounts can't be exported, so the import creates an account for every old profile's email; when
+that person signs in with Google, Supabase links the login to that account by email and they see their
+old requests, locker and registrations.
 
-1. Sign in as an admin on the old live site and copy your `access_token` (DevTools → Application → Local Storage → `sb-<ref>-auth-token`). It expires after about an hour.
-2. Export (the old project's URL and public key are in git history: `git show 8b7d932^:.env`):
+1. Export, signed in as an admin on the old site. Either run `exportAll` from `scripts/export-lovable.mjs`
+   in the old site's page, or copy your `access_token` (DevTools → Application → Local Storage →
+   `sb-<ref>-auth-token`, valid ~1 hour) and run:
    ```sh
-   OLD_SUPABASE_URL=https://<old-ref>.supabase.co OLD_SUPABASE_ANON_KEY=<old key> OLD_ACCESS_TOKEN=<token> \
-     node scripts/export-catalog.mjs
+   OLD_ACCESS_TOKEN=<token> node scripts/export-lovable.mjs
    ```
-   This writes `scripts/export/*.json` (gitignored) and lists equipment that is currently out on loan.
-3. Import into the new project with its **secret** key (local machine only, never commit it):
+   This writes `scripts/export/lovable-export.json` (gitignored: it contains personal data). STL download
+   links in it expire after 7 days.
+2. Import into the new project with its **secret** key (local machine only, never commit it):
    ```sh
    SUPABASE_URL=https://<new-ref>.supabase.co SUPABASE_SECRET_KEY=<secret key> \
-     node scripts/import-catalog.mjs --dry-run      # check the counts first
-   SUPABASE_URL=... SUPABASE_SECRET_KEY=... node scripts/import-catalog.mjs [--include-on-loan]
+     node scripts/import-lovable.mjs --dry-run      # check counts and warnings first
+   SUPABASE_URL=... SUPABASE_SECRET_KEY=... node scripts/import-lovable.mjs
    ```
-   `--include-on-loan` puts units that were out on loan back on the shelf (loans aren't migrated, so nobody could return them in the new system). The import is safe to re-run.
+   Safe to re-run (rows are upserted by id); rows deleted on the old site since an earlier run stay.
 
-Note: Supabase's free tier pauses a project after about a week with no traffic; restore it from the dashboard if that happens.
+Note: Supabase's free tier pauses a project after about a week with little database activity. The "Keep database awake" workflow queries it twice a day and opens an issue if it stops answering; restore it from the dashboard if that happens.
