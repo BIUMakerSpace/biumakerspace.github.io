@@ -6,7 +6,7 @@ import { publicAsset } from "@/config";
 import { features, inspirations, projectIdeas, resources } from "@/content/home";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ArrowDown, Play, BookOpen, ExternalLink, Sparkles, Rocket, ShoppingBag, GraduationCap, Clock, DoorOpen, Download, Video } from "lucide-react";
+import { ArrowDown, Play, BookOpen, ExternalLink, Sparkles, Rocket, ShoppingBag, GraduationCap, Clock, DoorOpen, Download } from "lucide-react";
 
 
 const Index = () => {
@@ -66,12 +66,6 @@ const Index = () => {
                     מבוא לארדואינו – הפרויקט הראשון
                   </a>
                 </Button>
-                <Button asChild size="sm" variant="outline" className="w-full justify-center gap-1.5 bg-background/70 text-xs backdrop-blur sm:w-auto">
-                  <a href="https://biu-ac-il.zoom.us/rec/share/bExVxbRRpgEOeDesnxC7Zf-kKp33QrqSU-4zm9lO_hZcS1tanYT5Y3OAlZEFcAM.eeOlkhOwfrJSzlv3?from=hub" target="_blank" rel="noopener noreferrer">
-                    <Video className="h-3.5 w-3.5" />
-                    מבוא לארדואינו (הקלטה)
-                  </a>
-                </Button>
               </div>
             </div>
 
@@ -121,8 +115,7 @@ const Index = () => {
               </p>
               <ul className="space-y-3">
                 {[
-                  { day: "ראשון", hours: "18:00 – 20:00" },
-                  { day: "שלישי", hours: "18:00 – 20:00" },
+                  { day: "שני", hours: "18:00 – 20:00" },
                   { day: "חמישי", hours: "18:00 – 20:00" },
                 ].map((slot) => (
                   <li

@@ -1,7 +1,7 @@
 -- Lockers privacy/claiming and server-side author names.
 BEGIN;
 \ir 00_helpers.sql.inc
-SELECT plan(8);
+SELECT plan(10);
 
 SELECT pg_temp.make_user('alice@x.com', 'Alice') AS alice \gset
 SELECT pg_temp.make_user('bob@x.com', 'Bob') AS bob \gset
@@ -23,6 +23,10 @@ SELECT throws_ok($$ SELECT public.claim_locker(3, '9999') $$,
 SELECT pg_temp.as_user(:'admin');
 SELECT results_eq($$ SELECT pin_code FROM public.admin_list_lockers() WHERE number = 3 $$,
   $$ VALUES ('4321'::TEXT) $$, 'admins see PINs via admin_list_lockers()');
+SELECT lives_ok($$ SELECT public.claim_locker(5, '1111'); SELECT public.claim_locker(6, '2222') $$,
+  'an admin can claim more than one locker');
+SELECT results_eq($$ SELECT number FROM public.get_my_locker() $$,
+  $$ VALUES (5), (6) $$, 'get_my_locker() returns all of the admin''s lockers');
 
 SELECT pg_temp.as_user(:'bob');
 INSERT INTO public.forum_questions (user_id, author_name, title, body)
