@@ -36,11 +36,14 @@ export function meetingState(
 const fmt = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("he-IL", { timeZone: WORKSHOP_TIME_ZONE, ...options });
 const dateFmt = fmt({ day: "numeric", month: "numeric" });
+const fullDateFmt = fmt({ day: "numeric", month: "numeric", year: "numeric" });
 const weekdayFmt = fmt({ weekday: "long" });
 const timeFmt = fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 /** "7.12" */
 export const meetingDate = (iso: string) => dateFmt.format(new Date(iso));
+/** "16.11.2026" */
+export const meetingFullDate = (iso: string) => fullDateFmt.format(new Date(iso));
 /** "יום שני" */
 export const meetingWeekday = (iso: string) => weekdayFmt.format(new Date(iso));
 /** "18:00" */

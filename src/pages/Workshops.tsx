@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { CalendarDays, Check, Clock, Users, Sparkles, X, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { meetingDate, meetingState, meetingTime, meetingWeekday, type Meeting } 
 export default function Workshops() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const { hash } = useLocation();
   const [mineOnly, setMineOnly] = useState(false);
   const { data: workshops = [], isLoading, isError, refetch } = useWorkshops(user?.id, !authLoading);
   const toggle = useToggleRegistration();
@@ -31,6 +32,13 @@ export default function Workshops() {
       },
     );
   };
+
+  // Links from the home page point at /workshops#<id>; the section only exists once data arrives.
+  const loaded = !isLoading && !authLoading;
+  useEffect(() => {
+    if (!loaded || !hash) return;
+    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [loaded, hash]);
 
   // Admins also receive unpublished drafts; this page shows only what students see.
   const visible = workshops.filter((w) => w.is_published && (!mineOnly || w.meetings.some((m) => m.is_registered)));
