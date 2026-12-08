@@ -4,9 +4,11 @@
 -- "stl-files" bucket stays (Supabase doesn't allow deleting buckets from SQL), but with its
 -- policies gone nobody can upload to it or read from it any more; delete it in the dashboard
 -- (Storage) once its old files aren't needed.
+--
+-- Written to be safe to run twice, so it can also be pasted into the dashboard's SQL Editor.
 
-DROP TABLE public.print_requests;
-DROP TABLE public.filament_colors;
+DROP TABLE IF EXISTS public.print_requests;
+DROP TABLE IF EXISTS public.filament_colors;
 
 DELETE FROM public.email_templates WHERE key LIKE 'print\_%';
 
