@@ -40,7 +40,7 @@ Useful commands:
 
 1. `npx supabase migration new <name>` and write SQL in the new file.
 2. `npx supabase db reset` to apply locally, add or adjust tests in `supabase/tests/`, regenerate types.
-3. After merging: `npx supabase db push` applies pending migrations to the linked hosted project.
+3. After merging, the *Apply database migrations* workflow asks for approval, then runs `supabase db push` (or run it yourself from a linked checkout).
 
 Never edit a migration that has already been pushed; add a new one.
 
@@ -61,6 +61,10 @@ Pushing to `main` runs `.github/workflows/deploy.yml`: lint, typecheck, tests, b
 
 1. **GitHub:** repo must be public (free Pages). Settings → Pages → Source: *GitHub Actions*. Settings → Secrets and variables → Actions → **Variables**: set the four `VITE_*` variables above.
 2. **Supabase:** create a project, then `npx supabase link --project-ref <ref>` and `npx supabase db push`.
+   After that, `.github/workflows/db-migrate.yml` applies new migrations automatically when they reach `main`,
+   after an approval. Set it up under Settings → Environments → **database**: add yourself as a required
+   reviewer, add the secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, and the variable
+   `SUPABASE_PROJECT_ID` (the `<ref>`). Without them the workflow fails with a message saying what's missing.
 3. **Google OAuth:** create an OAuth client (Web) in Google Cloud Console with authorized redirect URI `https://<ref>.supabase.co/auth/v1/callback`. In Supabase → Authentication → Providers → Google, paste the client ID/secret.
 4. **Supabase URL config** (Authentication → URL Configuration): Site URL = the public site URL; redirect URLs = `<public site URL>/**` and `http://localhost:8080/**`.
 5. Sign in once on the live site, then make yourself admin in the SQL editor:
