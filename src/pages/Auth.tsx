@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import SiteNav from "@/components/SiteNav";
 import { BASE_PATH } from "@/config";
 import { safeRedirectPath } from "@/lib/redirect";
 
@@ -28,8 +27,7 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background" dir="rtl">
-      <SiteNav />
+    <div dir="rtl">
       <div className="container mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-md items-center px-6">
         <div className="w-full rounded-2xl border border-border bg-card p-8 text-center">
           <h1 className="mb-2 text-3xl font-black text-foreground">
