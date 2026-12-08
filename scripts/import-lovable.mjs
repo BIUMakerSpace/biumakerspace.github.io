@@ -232,8 +232,18 @@ for (const it of T.catalog_items) {
   });
 }
 await upsert("catalog_items", items);
+// Stock lives per storage location here. Old items that never got a location (stock was typed in
+// before locations existed) would otherwise drop to 0, so put their shelf stock in the default one.
+const defaultSource = sourceByName.get("כללי") ?? sourceRows[0]?.id ?? newSources[0]?.id;
+const located = new Set(T.catalog_item_sources.map((r) => r.item_id));
+const unlocated = T.catalog_items.filter((it) => !located.has(it.id) && it.quantity_available > 0);
+for (const it of unlocated) warn(`catalog item "${it.name}": ${it.quantity_available} units had no storage location; put in "כללי"`);
 await upsert("catalog_item_sources",
   T.catalog_item_sources.map((r) => ({ ...pick("catalog_item_sources", r), source_id: sourceId.get(r.source_id) ?? r.source_id })),
+  { onConflict: "item_id,source_id" });
+// Separate call: rows in one bulk upsert must have the same columns (missing ones become NULL).
+await upsert("catalog_item_sources",
+  unlocated.map((it) => ({ item_id: it.id, source_id: defaultSource, quantity: it.quantity_available })),
   { onConflict: "item_id,source_id" });
 
 // ---------------------------------------------------------------------------------------------

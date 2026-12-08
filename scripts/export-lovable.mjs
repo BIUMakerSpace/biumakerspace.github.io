@@ -29,11 +29,11 @@ export const TABLES = [
 
 // On the old site, workshop pictures were bundled with the app and chosen by `image_key`, and the
 // Hanukkah notice was hard-coded for the robot workshop. The new schema stores both per workshop.
-const WORKSHOP_IMAGES = {
+export const WORKSHOP_IMAGES = {
   robot: "/assets/workshop-walking-robot-IF1Dhynu.jpg",
   plant: "/assets/workshop-smart-plant-JzEgcpOZ.jpg",
 };
-const WORKSHOP_NOTICES = { robot: "ב־7.12 לא יתקיים מפגש בשל חופשת חנוכה." };
+export const WORKSHOP_NOTICES = { robot: "ב־7.12 לא יתקיים מפגש בשל חופשת חנוכה." };
 
 export async function exportAll({ url = OLD_SUPABASE_URL, anonKey = OLD_ANON_KEY, accessToken, site = OLD_SITE, fetch = globalThis.fetch }) {
   const headers = { apikey: anonKey, Authorization: `Bearer ${accessToken}` };
@@ -64,20 +64,7 @@ export async function exportAll({ url = OLD_SUPABASE_URL, anonKey = OLD_ANON_KEY
     method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
   });
 
-  // Private STL files: signed download links, valid 7 days (run the import within a week).
-  const stlUrls = {};
-  for (const r of tables.print_requests) {
-    if (!r.stl_file_path || stlUrls[r.stl_file_path]) continue;
-    try {
-      const path = r.stl_file_path.split("/").map(encodeURIComponent).join("/");
-      const { signedURL } = await get(`/storage/v1/object/sign/stl-files/${path}`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expiresIn: 7 * 24 * 3600 }),
-      });
-      stlUrls[r.stl_file_path] = `${url}/storage/v1${signedURL}`;
-    } catch (e) {
-      stlUrls[r.stl_file_path] = null; // reported by the import
-    }
-  }
+  const stlUrls = await signStlFiles({ url, anonKey, accessToken, paths: tables.print_requests.map((r) => r.stl_file_path), fetch });
 
   const workshopImages = {};
   const workshopNotices = {};
@@ -95,6 +82,21 @@ export async function exportAll({ url = OLD_SUPABASE_URL, anonKey = OLD_ANON_KEY
     workshop_images: workshopImages,
     workshop_notices: workshopNotices,
   };
+}
+
+/** Private STL files: signed download links, valid 7 days (run the import within a week). */
+export async function signStlFiles({ url = OLD_SUPABASE_URL, anonKey = OLD_ANON_KEY, accessToken, paths, fetch = globalThis.fetch }) {
+  const stlUrls = {};
+  for (const p of paths) {
+    if (!p || p in stlUrls) continue;
+    const res = await fetch(`${url}/storage/v1/object/sign/stl-files/${p.split("/").map(encodeURIComponent).join("/")}`, {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ expiresIn: 7 * 24 * 3600 }),
+    });
+    stlUrls[p] = res.ok ? `${url}/storage/v1${(await res.json()).signedURL}` : null; // missing ones are reported by the import
+  }
+  return stlUrls;
 }
 
 if (typeof process !== "undefined" && import.meta.url === `file://${process.argv[1]}`) {

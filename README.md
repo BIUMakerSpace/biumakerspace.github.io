@@ -74,7 +74,13 @@ Auth accounts can't be exported, so the import creates an account for every old 
 that person signs in with Google, Supabase links the login to that account by email and they see their
 old requests, locker and registrations.
 
-1. Export, signed in as an admin on the old site. Either run `exportAll` from `scripts/export-lovable.mjs`
+1. Export. Easiest: from a database backup of the old project (the `.backup` file, or the `.zip` it comes in):
+   ```sh
+   node scripts/backup-to-export.mjs ~/Downloads/biumakerspace_<date>.backup.zip   # Node 22.15+
+   ```
+   A backup has no file contents: add `OLD_ACCESS_TOKEN=<token>` in front (see below) to include the STL
+   files of print requests; images are public and are fetched by the import either way.
+   Alternatively, export live, signed in as an admin on the old site: run `exportAll` from `scripts/export-lovable.mjs`
    in the old site's page, or copy your `access_token` (DevTools → Application → Local Storage →
    `sb-<ref>-auth-token`, valid ~1 hour) and run:
    ```sh
