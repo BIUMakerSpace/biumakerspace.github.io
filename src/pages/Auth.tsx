@@ -13,7 +13,7 @@ const Auth = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, loading } = useAuth();
-  const safeRedirect = safeRedirectPath(searchParams.get("redirect"), "/requests");
+  const safeRedirect = safeRedirectPath(searchParams.get("redirect"), "/");
 
   useEffect(() => {
     if (!loading && user) navigate(safeRedirect, { replace: true });
@@ -36,7 +36,7 @@ const Auth = () => {
             <span className="text-gradient">התחברות</span>
           </h1>
           <p className="mb-8 text-sm text-muted-foreground">
-            התחברו כדי לשלוח בקשות הדפסה ולהשאיל ציוד מהמייקרספייס
+            התחברו כדי להשאיל ציוד מהמייקרספייס ולהירשם לסדנאות
           </p>
           <Button onClick={handleGoogleSignIn} size="lg" className="w-full gap-2">
             <svg className="h-5 w-5" viewBox="0 0 24 24">

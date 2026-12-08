@@ -1,6 +1,6 @@
 # BIU CS MakerSpace website
 
-Hebrew (RTL) site for the Bar-Ilan CS MakerSpace: equipment catalog and lending, 3D-print requests, lockers, blog and forum, plus an admin area.
+Hebrew (RTL) site for the Bar-Ilan CS MakerSpace: equipment catalog and lending, workshops, lockers, blog and forum, plus an admin area.
 
 **Stack:** React 18 + Vite + TypeScript + Tailwind/shadcn-ui + TanStack Query on the frontend; Supabase (Postgres, Auth with Google, Storage) as the backend. All business rules (permissions, inventory, request states) live in the database as RLS policies, triggers and RPCs under `supabase/migrations/`, covered by pgTAP tests in `supabase/tests/`. There are no edge functions. Hosted for free on GitHub Pages.
 

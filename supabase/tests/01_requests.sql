@@ -16,14 +16,13 @@ UPDATE public.catalog_items SET archived_at = now() WHERE id = '00000000-0000-00
 
 -- A user cannot smuggle a privileged state into a new request.
 SELECT pg_temp.as_user(:'alice');
-INSERT INTO public.print_requests
-  (user_id, requester_name, requester_email, requester_phone, purpose, filament_color,
-   stl_file_path, stl_file_name, status, admin_notes)
-VALUES (:'alice', 'A', 'a@x.com', '050', 'p', 'black', 'x/y.stl', 'y.stl', 'approved', 'free!');
+INSERT INTO public.item_requests
+  (user_id, requester_name, requester_email, requester_phone, item_name, status, admin_notes)
+VALUES (:'alice', 'A', 'a@x.com', '050', 'Oscilloscope', 'approved', 'free!');
 SELECT results_eq(
-  $$ SELECT status, admin_notes FROM public.print_requests $$,
+  $$ SELECT status, admin_notes FROM public.item_requests $$,
   $$ VALUES ('pending'::TEXT, NULL::TEXT) $$,
-  'user-inserted print request is forced to pending with no admin notes');
+  'user-inserted item request is forced to pending with no admin notes');
 
 SELECT throws_ok(
   format($$ INSERT INTO public.lend_requests (user_id, requester_name, requester_email, requester_phone)
@@ -91,7 +90,7 @@ SELECT throws_ok(
   NULL, 'Use deliver_lend_request() / return_lend_request() to change delivery state',
   'even admins cannot set delivered without the RPC');
 SELECT throws_ok(
-  $$ UPDATE public.print_requests SET status = 'bogus' $$,
+  $$ UPDATE public.item_requests SET status = 'bogus' $$,
   '23514', NULL, 'unknown status values are rejected');
 
 SELECT pg_temp.as_user(:'alice');

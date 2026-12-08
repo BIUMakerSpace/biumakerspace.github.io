@@ -5,7 +5,7 @@ import { publicAsset } from "@/config";
 import { features, inspirations, projectIdeas, resources } from "@/content/home";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ArrowDown, Play, BookOpen, ExternalLink, Sparkles, Rocket, ShoppingBag, FileText, Clock, DoorOpen, Download, Video } from "lucide-react";
+import { ArrowDown, Play, BookOpen, ExternalLink, Sparkles, Rocket, ShoppingBag, GraduationCap, Clock, DoorOpen, Download, Video } from "lucide-react";
 
 
 const Index = () => {
@@ -41,9 +41,9 @@ const Index = () => {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="w-full gap-2 sm:w-auto">
-                <Link to="/requests">
-                  <FileText className="h-4 w-4" />
-                  הדפסת תלת מימד
+                <Link to="/workshops">
+                  <GraduationCap className="h-4 w-4" />
+                  סדנאות
                 </Link>
               </Button>
             </div>
