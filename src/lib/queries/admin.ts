@@ -9,6 +9,7 @@ import { queryKeys } from "./keys";
 export type CatalogItem = Tables<"catalog_items">;
 export type ItemSource = Tables<"item_sources">;
 export type CatalogItemSource = Tables<"catalog_item_sources">;
+export type PrintRequest = Tables<"print_requests">;
 export type ItemRequest = Tables<"item_requests">;
 
 const LEND_SELECT = "*, lend_request_items(id, item_id, quantity, catalog_items(name))" as const;
@@ -39,6 +40,14 @@ export function useCatalogItemSources() {
   return useQuery({
     queryKey: queryKeys.catalogItemSources,
     queryFn: async () => unwrap(await supabase.from("catalog_item_sources").select("*"), []),
+  });
+}
+
+export function usePrintRequests() {
+  return useQuery({
+    queryKey: queryKeys.admin.printRequests,
+    queryFn: async () =>
+      unwrap(await supabase.from("print_requests").select("*").order("created_at", { ascending: false }), []),
   });
 }
 
@@ -73,6 +82,8 @@ export function useItemRequests() {
 
 export interface AdminUser extends Tables<"profiles"> {
   role: "admin" | "user";
+  /** Has the "printer" role: may send 3D print requests. Admins can always print. */
+  isPrinter: boolean;
 }
 
 export function useAdminUsers() {
@@ -83,9 +94,30 @@ export function useAdminUsers() {
         supabase.from("profiles").select("*").order("created_at", { ascending: false }),
         supabase.from("user_roles").select("user_id, role"),
       ]);
-      const admins = new Set(unwrap(roles, []).filter((r) => r.role === "admin").map((r) => r.user_id));
-      return unwrap(profiles, []).map((p) => ({ ...p, role: admins.has(p.id) ? "admin" : "user" }));
+      const allRoles = unwrap(roles, []);
+      const withRole = (role: string) => new Set(allRoles.filter((r) => r.role === role).map((r) => r.user_id));
+      const admins = withRole("admin");
+      const printers = withRole("printer");
+      return unwrap(profiles, []).map((p) => ({
+        ...p,
+        role: admins.has(p.id) ? "admin" : "user",
+        isPrinter: printers.has(p.id),
+      }));
     },
+  });
+}
+
+/** Grants or takes away 3D printing access (the "printer" role). */
+export function useSetPrinter() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ userId, printer }: { userId: string; printer: boolean }) => {
+      const { error } = printer
+        ? await supabase.from("user_roles").upsert({ user_id: userId, role: "printer" }, { onConflict: "user_id,role", ignoreDuplicates: true })
+        : await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", "printer");
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.admin.users }),
   });
 }
 
@@ -94,6 +126,7 @@ export function useAdminUsers() {
 // ---------------------------------------------------------------------------
 
 const STATUS_QUERY = {
+  print_requests: queryKeys.admin.printRequests,
   lend_requests: queryKeys.admin.lendRequests,
   item_requests: queryKeys.admin.itemRequests,
 } as const;
