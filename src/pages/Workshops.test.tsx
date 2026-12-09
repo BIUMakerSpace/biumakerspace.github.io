@@ -17,6 +17,7 @@ const workshops: Workshop[] = [{
     meeting("3", { is_registered: true }),
     meeting("4", { is_cancelled: true }),
     meeting("5", { starts_at: future(-1) }),
+    meeting("6", { starts_at: null }),
   ],
 }, {
   id: "w2", title: "טיוטה", description: "", image_url: null, notice: null, is_published: false,
@@ -52,6 +53,8 @@ describe("Workshops page", () => {
     expect(screen.getByRole("button", { name: "המפגש בוטל" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "המפגש הסתיים" })).toBeDisabled();
     expect(screen.getAllByText("9 מקומות פנויים")).toHaveLength(2);
+    expect(screen.getByText(/מועד: טרם נקבע \(TBD\)/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "המועד טרם נקבע" })).toBeDisabled();
   });
 
   it("registers and cancels through the mutation", () => {

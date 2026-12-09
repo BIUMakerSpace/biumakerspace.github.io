@@ -115,13 +115,15 @@ function WorkshopForm({ workshop, onDone }: { workshop: Workshop | null; onDone:
 
 function MeetingForm({ workshop, meeting, onDone }: { workshop: Workshop; meeting?: Meeting; onDone: () => void }) {
   const save = useSaveMeeting();
-  const last = workshop.meetings.at(-1);
+  const last = [...workshop.meetings].reverse().find((m) => m.starts_at);
+  const previous = workshop.meetings.at(-1);
   // New meetings default to one week after the previous one (workshops are weekly).
-  const defaultStart = meeting?.starts_at
-    ?? (last ? new Date(new Date(last.starts_at).getTime() + WEEK_MS).toISOString() : null);
+  const defaultStart = meeting
+    ? meeting.starts_at
+    : last?.starts_at ? new Date(new Date(last.starts_at).getTime() + WEEK_MS).toISOString() : null;
   const [title, setTitle] = useState(meeting?.title ?? `מפגש ${workshop.meetings.length + 1}`);
   const [startsAt, setStartsAt] = useState(defaultStart ? toIsraelInputValue(defaultStart) : "");
-  const [capacity, setCapacity] = useState(String(meeting?.capacity ?? last?.capacity ?? 12));
+  const [capacity, setCapacity] = useState(String(meeting?.capacity ?? previous?.capacity ?? 12));
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -131,7 +133,7 @@ function MeetingForm({ workshop, meeting, onDone }: { workshop: Workshop; meetin
         workshopId: workshop.id,
         values: {
           title: title.trim(),
-          starts_at: fromIsraelInputValue(startsAt),
+          starts_at: startsAt ? fromIsraelInputValue(startsAt) : null,
           capacity: Number(capacity),
           is_cancelled: meeting?.is_cancelled ?? false,
         },
@@ -143,7 +145,7 @@ function MeetingForm({ workshop, meeting, onDone }: { workshop: Workshop; meetin
   return (
     <form onSubmit={submit} className="flex flex-wrap items-end gap-2 bg-muted/40 p-3">
       <div className="min-w-32 flex-1"><Label className="text-xs">כותרת</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} required /></div>
-      <div><Label className="text-xs">מועד (שעון ישראל)</Label><Input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} required /></div>
+      <div><Label className="text-xs">מועד (שעון ישראל; השאירו ריק ל-TBD)</Label><Input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} /></div>
       <div className="w-20"><Label className="text-xs">מקומות</Label><Input type="number" min={1} max={500} value={capacity} onChange={(e) => setCapacity(e.target.value)} required /></div>
       <Button type="submit" size="sm" disabled={save.isPending}>{meeting ? "שמור" : "הוסף"}</Button>
       <Button type="button" size="sm" variant="ghost" onClick={onDone}>ביטול</Button>
@@ -208,10 +210,13 @@ function MeetingRowAdmin({ workshop, meeting }: { workshop: Workshop; meeting: M
         <div className="min-w-0 flex-1">
           <span className="font-semibold">{meeting.title}</span>{" "}
           <span className="text-sm text-muted-foreground">
-            · {meetingWeekday(meeting.starts_at)} {meetingDate(meeting.starts_at)} · {meetingTime(meeting.starts_at)}
+            · {meeting.starts_at
+              ? `${meetingWeekday(meeting.starts_at)} ${meetingDate(meeting.starts_at)} · ${meetingTime(meeting.starts_at)}`
+              : "מועד: טרם נקבע (TBD)"}
           </span>
         </div>
         {state === "cancelled" && <Badge variant="destructive">בוטל</Badge>}
+        {state === "tbd" && <Badge variant="secondary">מועד TBD</Badge>}
         {state === "past" && <Badge variant="secondary">הסתיים</Badge>}
         {state === "full" && <Badge variant="outline">מלא</Badge>}
         <Button size="sm" variant="ghost" className="gap-1" onClick={() => setOpen((o) => !o)}>

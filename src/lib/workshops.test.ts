@@ -17,6 +17,7 @@ const base = { is_cancelled: false, starts_at: "2026-12-07T16:00:00Z", capacity:
 describe("meetingState", () => {
   it("is available with free seats before the start", () => expect(meetingState(base, now)).toBe("available"));
   it("is full at capacity", () => expect(meetingState({ ...base, registered_count: 12 }, now)).toBe("full"));
+  it("is TBD without a start date", () => expect(meetingState({ ...base, starts_at: null }, now)).toBe("tbd"));
   it("is past once started", () =>
     expect(meetingState({ ...base, starts_at: "2026-11-23T12:00:00Z" }, now)).toBe("past"));
   it("cancelled wins over everything", () =>

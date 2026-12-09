@@ -648,7 +648,7 @@ export type Database = {
           created_at: string;
           id: string;
           is_cancelled: boolean;
-          starts_at: string;
+          starts_at: string | null;
           title: string;
           updated_at: string;
           workshop_id: string;
@@ -659,7 +659,7 @@ export type Database = {
           created_at?: string;
           id?: string;
           is_cancelled?: boolean;
-          starts_at: string;
+          starts_at?: string | null;
           title: string;
           updated_at?: string;
           workshop_id: string;
@@ -669,7 +669,7 @@ export type Database = {
           created_at?: string;
           id?: string;
           is_cancelled?: boolean;
-          starts_at?: string;
+          starts_at?: string | null;
           title?: string;
           updated_at?: string;
           workshop_id?: string;
