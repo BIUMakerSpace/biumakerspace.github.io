@@ -111,10 +111,13 @@ export default function Workshops() {
                       <div key={m.id} className="flex flex-col gap-3 border-b border-border p-4 last:border-0 sm:flex-row sm:items-center sm:justify-between md:px-6">
                         <div className="min-w-0">
                           <h3 className="font-bold">
-                            {m.title} <span className="font-normal text-muted-foreground">· {meetingDate(m.starts_at)}</span>
+                            {m.title}
+                            {m.starts_at
+                              ? <span className="font-normal text-muted-foreground"> · {meetingDate(m.starts_at)}</span>
+                              : <span className="font-normal text-muted-foreground"> · מועד: טרם נקבע (TBD)</span>}
                           </h3>
                           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                            <span>{meetingWeekday(m.starts_at)} · {meetingTime(m.starts_at)}</span>
+                            {m.starts_at && <span>{meetingWeekday(m.starts_at)} · {meetingTime(m.starts_at)}</span>}
                             <span>{m.registered_count}/{m.capacity} רשומים</span>
                             {state === "available" && <span className="text-primary">{remaining} מקומות פנויים</span>}
                             {m.is_registered && (
@@ -134,6 +137,7 @@ export default function Workshops() {
                             : state === "full" ? "המפגש מלא"
                             : state === "cancelled" ? "המפגש בוטל"
                             : state === "past" ? "המפגש הסתיים"
+                            : state === "tbd" ? "המועד טרם נקבע"
                             : user ? "הרשמה למפגש" : "התחברות והרשמה"}
                         </Button>
                       </div>

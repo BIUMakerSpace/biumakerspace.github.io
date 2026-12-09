@@ -18,7 +18,7 @@ export interface MeetingStats {
   is_registered: boolean;
 }
 
-export type MeetingState = "available" | "full" | "cancelled" | "past";
+export type MeetingState = "available" | "full" | "cancelled" | "past" | "tbd";
 
 /** Meetings happen in Israel; show and enter times in Israel time whatever the browser's zone. */
 export const WORKSHOP_TIME_ZONE = "Asia/Jerusalem";
@@ -28,6 +28,7 @@ export function meetingState(
   now: Date = new Date(),
 ): MeetingState {
   if (m.is_cancelled) return "cancelled";
+  if (!m.starts_at) return "tbd";
   if (new Date(m.starts_at).getTime() <= now.getTime()) return "past";
   if (m.registered_count >= m.capacity) return "full";
   return "available";
@@ -62,7 +63,10 @@ export function combineWorkshops(
       ...w,
       meetings: meetings
         .filter((m) => m.workshop_id === w.id)
-        .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+        .sort((a, b) =>
+          Number(a.starts_at === null) - Number(b.starts_at === null)
+          || (a.starts_at ?? "").localeCompare(b.starts_at ?? ""),
+        )
         .map((m) => ({
           ...m,
           registered_count: statsById.get(m.id)?.registered_count ?? 0,

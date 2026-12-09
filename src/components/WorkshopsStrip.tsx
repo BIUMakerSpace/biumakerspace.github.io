@@ -33,7 +33,9 @@ export default function WorkshopsStrip() {
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           {published.map((w) => {
-            const first = w.meetings.find((m) => !m.is_cancelled) ?? w.meetings[0];
+            const first = w.meetings.find((m) => !m.is_cancelled && m.starts_at)
+              ?? w.meetings.find((m) => !m.is_cancelled)
+              ?? w.meetings[0];
             return (
               <Link
                 key={w.id}
@@ -52,7 +54,7 @@ export default function WorkshopsStrip() {
                   <h3 className="text-xl font-black group-hover:text-primary">{w.title}</h3>
                   <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                     <CalendarDays className="h-4 w-4" />
-                    {first ? `מתחילים ב־${meetingFullDate(first.starts_at)}` : "מועד: טרם נקבע (TBD)"}
+                    {first?.starts_at ? `מתחילים ב־${meetingFullDate(first.starts_at)}` : "מועד: טרם נקבע (TBD)"}
                   </p>
                 </div>
               </Link>

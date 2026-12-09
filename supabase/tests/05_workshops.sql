@@ -1,7 +1,7 @@
 -- Workshops: visibility, per-meeting registration rules and privacy.
 BEGIN;
 \ir 00_helpers.sql.inc
-SELECT plan(21);
+SELECT plan(23);
 
 SELECT pg_temp.make_user('alice@x.com', 'Alice') AS alice \gset
 SELECT pg_temp.make_user('bob@x.com', 'Bob') AS bob \gset
@@ -73,6 +73,17 @@ SELECT lives_ok($$ SELECT public.cancel_workshop_registration('b0000000-0000-400
 SELECT pg_temp.as_user(:'carol');
 SELECT lives_ok($$ SELECT public.register_workshop_meeting('b0000000-0000-4000-8000-000000000001') $$,
   'the freed seat can be taken');
+
+RESET ROLE;
+UPDATE public.workshop_meetings SET starts_at = NULL
+  WHERE id = 'b0000000-0000-4000-8000-000000000001';
+SELECT results_eq(
+  $$ SELECT count(*)::INT FROM public.workshop_registrations
+     WHERE meeting_id = 'b0000000-0000-4000-8000-000000000001' $$,
+  $$ VALUES (2) $$, 'setting a meeting date to TBD preserves its registrations');
+SELECT pg_temp.as_user(:'alice');
+SELECT throws_ok($$ SELECT public.register_workshop_meeting('b0000000-0000-4000-8000-000000000001') $$,
+  NULL, 'המועד טרם נקבע', 'students cannot newly register for an undated meeting');
 
 -- Admins
 SELECT pg_temp.as_user(:'admin');
