@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { DirectionProvider } from "@radix-ui/react-direction";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/AuthProvider";
@@ -12,6 +12,7 @@ import Index from "./pages/Index";
 // Everything except the landing page is split out of the initial bundle.
 const Auth = lazy(() => import("./pages/Auth"));
 const Catalog = lazy(() => import("./pages/Catalog"));
+const Requests = lazy(() => import("./pages/Requests"));
 const MyRequests = lazy(() => import("./pages/MyRequests"));
 const Admin = lazy(() => import("./pages/admin/Admin"));
 const Blog = lazy(() => import("./pages/Blog"));
@@ -35,8 +36,7 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/catalog" element={<Catalog />} />
-              {/* 3D printing was retired; old links land on the home page. */}
-              <Route path="/requests" element={<Navigate to="/" replace />} />
+              <Route path="/requests" element={<RequireAuth><Requests /></RequireAuth>} />
               <Route path="/my-requests" element={<RequireAuth><MyRequests /></RequireAuth>} />
               <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
               <Route path="/blog" element={<Blog />} />

@@ -7,6 +7,8 @@ export interface AuthContextValue {
   /** True until both the session and the user's role are known. */
   loading: boolean;
   isAdmin: boolean;
+  /** Admins, and users an admin gave the "printer" role (3D printing access). */
+  canPrint: boolean;
   signOut: () => Promise<void>;
 }
 

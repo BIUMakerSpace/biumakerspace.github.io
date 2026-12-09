@@ -14,7 +14,7 @@ function isActive(pathname: string, to: string): boolean {
 }
 
 const SiteNav = () => {
-  const { user, isAdmin, signOut } = useAuth();
+  const { user, isAdmin, canPrint, signOut } = useAuth();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
 
@@ -22,6 +22,7 @@ const SiteNav = () => {
     { to: "/", label: "בית" },
     { to: "/catalog", label: "קטלוג" },
     { to: "/workshops", label: "סדנאות" },
+    ...(canPrint ? [{ to: "/requests", label: "הדפסה" }] : []),
     { to: "/community", label: "קהילה" },
     { to: "/lockers", label: "לוקרים" },
     ...(user ? [{ to: "/my-requests", label: "הבקשות שלי" }] : []),

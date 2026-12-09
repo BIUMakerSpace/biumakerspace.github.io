@@ -174,6 +174,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      filament_colors: {
+        Row: {
+          created_at: string;
+          hex: string | null;
+          id: string;
+          is_active: boolean;
+          name: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          hex?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          hex?: string | null;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       forum_questions: {
         Row: {
           author_name: string;
@@ -481,6 +512,55 @@ export type Database = {
         };
         Relationships: [];
       };
+      print_requests: {
+        Row: {
+          admin_notes: string | null;
+          created_at: string;
+          filament_color: string;
+          id: string;
+          purpose: string;
+          requester_email: string;
+          requester_name: string;
+          requester_phone: string;
+          status: string;
+          stl_file_name: string;
+          stl_file_path: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          admin_notes?: string | null;
+          created_at?: string;
+          filament_color: string;
+          id?: string;
+          purpose: string;
+          requester_email: string;
+          requester_name: string;
+          requester_phone: string;
+          status?: string;
+          stl_file_name: string;
+          stl_file_path: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          admin_notes?: string | null;
+          created_at?: string;
+          filament_color?: string;
+          id?: string;
+          purpose?: string;
+          requester_email?: string;
+          requester_name?: string;
+          requester_phone?: string;
+          status?: string;
+          stl_file_name?: string;
+          stl_file_path?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -710,6 +790,7 @@ export type Database = {
       };
     };
     Functions: {
+      can_print: { Args: { _user_id: string }; Returns: boolean };
       _insert_lend_request: {
         Args: {
           p_items: Json;
@@ -821,7 +902,7 @@ export type Database = {
       };
     };
     Enums: {
-      app_role: "admin" | "user";
+      app_role: "admin" | "user" | "printer";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -940,7 +1021,7 @@ export const Constants = {
   },
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "printer"],
     },
   },
 } as const;
