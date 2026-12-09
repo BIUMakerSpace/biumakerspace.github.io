@@ -23,12 +23,12 @@ export function useLockersStatus(enabled: boolean) {
   });
 }
 
-/** The signed-in user's locker including its PIN, or null. */
-export function useMyLocker(userId: string | undefined) {
+/** The signed-in user's lockers including their PINs (admins may hold several; others at most one). */
+export function useMyLockers(userId: string | undefined) {
   return useQuery({
     queryKey: queryKeys.myLocker(userId ?? ""),
     enabled: !!userId,
-    queryFn: async () => unwrap(await supabase.rpc("get_my_locker"), [])[0] ?? null,
+    queryFn: async () => unwrap(await supabase.rpc("get_my_locker"), []),
   });
 }
 

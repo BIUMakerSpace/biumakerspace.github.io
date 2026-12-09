@@ -1,4 +1,5 @@
 import { Play, FileText, BookOpen, ExternalLink, Wrench } from "lucide-react";
+import { youTubeEmbedUrl } from "@/lib/youtube";
 
 interface ResourceCardProps {
   title: string;
@@ -6,8 +7,6 @@ interface ResourceCardProps {
   url: string;
   type: "video" | "article" | "pdf" | "project";
   isHebrew?: boolean;
-  embedDisabled?: boolean;
-  thumbnail?: string;
 }
 
 const typeConfig = {
@@ -17,47 +16,23 @@ const typeConfig = {
   project: { icon: Wrench, label: "פרויקט" },
 };
 
-function getYouTubeId(url: string): string | null {
-  const match = url.match(/(?:v=|\/)([\w-]{11})/);
-  return match ? match[1] : null;
-}
-
-const ResourceCard = ({ title, description, url, type, isHebrew, embedDisabled, thumbnail }: ResourceCardProps) => {
+const ResourceCard = ({ title, description, url, type, isHebrew }: ResourceCardProps) => {
   const { icon: Icon, label } = typeConfig[type];
-  const youtubeId = type === "video" ? getYouTubeId(url) : null;
-  const thumbSrc = thumbnail ?? (youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : null);
+  const embedUrl = type === "video" ? youTubeEmbedUrl(url) : null;
 
   return (
     <div className="group rounded-lg border border-border bg-card overflow-hidden transition-all duration-300 hover:border-primary/50 hover:glow-primary">
-      {youtubeId && !embedDisabled && (
+      {embedUrl && (
         <div className="aspect-video w-full">
           <iframe
-            src={`https://www.youtube.com/embed/${youtubeId}`}
+            src={embedUrl}
             title={title}
+            loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             className="h-full w-full"
           />
         </div>
-      )}
-      {type === "video" && embedDisabled && thumbSrc && (
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="relative block aspect-video w-full overflow-hidden"
-        >
-          <img
-            src={thumbSrc}
-            alt={title}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/90 text-primary-foreground">
-              <Play className="h-6 w-6" />
-            </div>
-          </div>
-        </a>
       )}
       <a
         href={url}

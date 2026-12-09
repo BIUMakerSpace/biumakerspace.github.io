@@ -93,12 +93,12 @@ export default function Workshops() {
                 )}
                 <div className="p-5 md:p-6">
                   <p className="mb-2 text-xs font-bold text-accent">
-                    {w.meetings.length ? `סדנה ${index + 1} · ${w.meetings.length} מפגשים` : "בקרוב"}
+                    {w.meetings.length ? `סדנה ${index + 1} · ${w.meetings.length} מפגשים` : "מועד: טרם נקבע (TBD)"}
                   </p>
                   <h2 className="mb-3 text-2xl font-black md:text-3xl">{w.title}</h2>
                   <p className="whitespace-pre-wrap leading-relaxed text-muted-foreground">{w.description}</p>
                   {w.notice && <p className="mt-3 text-sm text-accent">{w.notice}</p>}
-                  {!w.meetings.length && <p className="mt-4 text-sm text-muted-foreground">ההרשמה תיפתח עם פרסום המועדים.</p>}
+                  {!w.meetings.length && <p className="mt-4 text-sm text-muted-foreground">התאריך והשעה ייקבעו בהמשך. ההרשמה תיפתח עם פרסום המועדים.</p>}
                 </div>
               </div>
 

@@ -1,6 +1,5 @@
 // Static content for the landing page.
 import { Cpu, Lightbulb, Users } from "lucide-react";
-import arduinoPlaylistThumb from "@/assets/arduino-playlist-thumb.png";
 import { publicAsset } from "@/config";
 
 export const resources = [
@@ -42,7 +41,6 @@ export const resources = [
     url: "https://www.youtube.com/watch?v=762uvOU8QCs&list=PL9V14Gc9LIP3yI985hgqfL1_AF8i3UyVF",
     type: "video" as const,
     isHebrew: true,
-    embedDisabled: true,
   },
   {
     title: "מדריך חומרה למתחילים",
@@ -73,8 +71,6 @@ export const resources = [
     description: "אוסף מקיף של מדריכי וידאו לארדואינו - מהבסיס ועד פרויקטים מתקדמים",
     url: "https://www.youtube.com/playlist?list=PLGs0VKk2DiYw-L-RibttcvK-WBZm8WLEP",
     type: "video" as const,
-    embedDisabled: true,
-    thumbnail: arduinoPlaylistThumb,
   },
   {
     title: "רמזור תנועה עם ארדואינו",

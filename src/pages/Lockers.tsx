@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { PageLoading } from "@/components/layout/PageStates";
 import { Lock, LockOpen, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import { useClaimLocker, useLockersStatus, useMyLocker, useReleaseLocker } from "@/lib/queries/lockers";
+import { useClaimLocker, useLockersStatus, useMyLockers, useReleaseLocker } from "@/lib/queries/lockers";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTimeHe } from "@/lib/format";
 
@@ -17,9 +17,9 @@ const Lockers = () => {
   // Set when the page is opened from a locker's QR code: /lockers/:number
   const { number: numberParam } = useParams();
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const { data: lockers = [], isLoading: lockersLoading } = useLockersStatus(!authLoading);
-  const { data: myLocker } = useMyLocker(user?.id);
+  const { data: myLockers = [] } = useMyLockers(user?.id);
   const claimLocker = useClaimLocker();
   const releaseLocker = useReleaseLocker(user?.id);
   const [pin, setPin] = useState("");
@@ -53,7 +53,8 @@ const Lockers = () => {
       toast.error("הזן קוד נעילה תקין (לפחות 3 ספרות)");
       return;
     }
-    if (myLocker && myLocker.id !== claimTarget.id) {
+    // Admins may hold several lockers; the database enforces the same rule.
+    if (!isAdmin && myLockers.some((l) => l.id !== claimTarget.id)) {
       toast.error("כבר רשום עליך לוקר אחר. שחרר אותו לפני שתתפוס חדש.");
       return;
     }
@@ -101,8 +102,8 @@ const Lockers = () => {
           </div>
         )}
 
-        {user && myLocker && (
-          <Card className="mb-6 border-primary/40 bg-primary/5">
+        {user && myLockers.map((myLocker) => (
+          <Card key={myLocker.id} className="mb-6 border-primary/40 bg-primary/5">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Lock className="h-5 w-5" />
@@ -120,7 +121,7 @@ const Lockers = () => {
               </Button>
             </CardContent>
           </Card>
-        )}
+        ))}
 
         <h2 className="mb-3 text-xl font-bold">מצב הלוקרים</h2>
         {loading ? (

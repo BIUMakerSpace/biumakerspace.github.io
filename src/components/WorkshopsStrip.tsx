@@ -52,7 +52,7 @@ export default function WorkshopsStrip() {
                   <h3 className="text-xl font-black group-hover:text-primary">{w.title}</h3>
                   <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                     <CalendarDays className="h-4 w-4" />
-                    {first ? `מתחילים ב־${meetingFullDate(first.starts_at)}` : "פרטים בקרוב"}
+                    {first ? `מתחילים ב־${meetingFullDate(first.starts_at)}` : "מועד: טרם נקבע (TBD)"}
                   </p>
                 </div>
               </Link>

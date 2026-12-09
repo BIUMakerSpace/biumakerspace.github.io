@@ -24,7 +24,7 @@ describe("WorkshopsStrip", () => {
     renderStrip();
     expect(screen.getByRole("link", { name: /רובוט הולך/ })).toHaveAttribute("href", "/workshops#w1");
     expect(screen.getByText("מתחילים ב־16.11.2026")).toBeInTheDocument();
-    expect(screen.getByText("פרטים בקרוב")).toBeInTheDocument();
+    expect(screen.getByText("מועד: טרם נקבע (TBD)")).toBeInTheDocument();
     expect(screen.queryByText("טיוטה")).not.toBeInTheDocument();
   });
 
